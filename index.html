@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors</title>
+
+  <!-- Clean Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Full-screen canvas used to draw confetti when the player wins -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-container">
+    <!-- Header: Title + Mode Switch + Utility Buttons -->
+    <header class="header">
+      <div class="title-group">
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">Choose your move and beat the computer</p>
+      </div>
+
+      <div class="top-controls">
+        <!-- Game Mode Selector -->
+        <div class="mode-switch" role="group" aria-label="Game Mode">
+          <button
+            type="button"
+            id="mode-free"
+            class="mode-btn active"
+            aria-pressed="true"
+          >
+            Free Play
+          </button>
+          <button
+            type="button"
+            id="mode-bo5"
+            class="mode-btn"
+            aria-pressed="false"
+          >
+            Best of 5
+          </button>
+        </div>
+
+        <!-- Sound, Help, and Reset Buttons -->
+        <div class="utility-buttons">
+          <button
+            type="button"
+            id="sound-btn"
+            class="icon-btn"
+            aria-label="Mute sound"
+            title="Toggle Sound"
+          >
+            <span id="sound-icon" aria-hidden="true">🔊</span>
+          </button>
+          <button
+            type="button"
+            id="help-btn"
+            class="icon-btn"
+            aria-label="How to play"
+            title="How to Play"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            id="reset-btn"
+            class="action-btn"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Scoreboard -->
+    <section class="scoreboard glass-card" aria-label="Scoreboard">
+      <div class="score-box">
+        <span class="score-label">You</span>
+        <span id="player-score" class="score-value">0</span>
+      </div>
+
+      <div class="score-center">
+        <span id="mode-badge" class="mode-badge">Free Play</span>
+        <span id="draw-counter" class="draw-counter">Draws: 0</span>
+      </div>
+
+      <div class="score-box">
+        <span class="score-label">Computer</span>
+        <span id="computer-score" class="score-value">0</span>
+      </div>
+    </section>
+
+    <!-- Battle Arena: Side-by-side Choices & Countdown -->
+    <section class="arena glass-card" aria-label="Battle Arena">
+      <div class="arena-fighters">
+        <!-- Player Choice -->
+        <div class="fighter">
+          <span class="fighter-label">You</span>
+          <div id="player-choice-display" class="choice-display">
+            <span class="choice-emoji">❔</span>
+          </div>
+          <span id="player-choice-name" class="fighter-choice-name">Waiting</span>
+        </div>
+
+        <!-- Center VS / 3-2-1 Countdown -->
+        <div class="arena-center">
+          <span id="countdown-text" class="countdown-text">VS</span>
+        </div>
+
+        <!-- Computer Choice -->
+        <div class="fighter">
+          <span class="fighter-label">Computer</span>
+          <div id="computer-choice-display" class="choice-display">
+            <span class="choice-emoji">❔</span>
+          </div>
+          <span id="computer-choice-name" class="fighter-choice-name">Waiting</span>
+        </div>
+      </div>
+
+      <!-- Result Announcement & One-Line Reason -->
+      <div id="result-banner" class="result-banner" aria-live="polite">
+        <h2 id="result-title" class="result-title">Make your move!</h2>
+        <p id="result-reason" class="result-reason">
+          Click a card below or press R, P, or S on your keyboard.
+        </p>
+      </div>
+    </section>
+
+    <!-- Clickable Choice Cards -->
+    <section class="choices" aria-label="Choose Rock, Paper, or Scissors">
+      <button
+        type="button"
+        class="choice-card glass-card"
+        data-choice="rock"
+        aria-label="Choose Rock (Shortcut R)"
+      >
+        <span class="card-icon" aria-hidden="true">✊</span>
+        <span class="card-title">Rock</span>
+        <span class="key-hint">R</span>
+      </button>
+
+      <button
+        type="button"
+        class="choice-card glass-card"
+        data-choice="paper"
+        aria-label="Choose Paper (Shortcut P)"
+      >
+        <span class="card-icon" aria-hidden="true">✋</span>
+        <span class="card-title">Paper</span>
+        <span class="key-hint">P</span>
+      </button>
+
+      <button
+        type="button"
+        class="choice-card glass-card"
+        data-choice="scissors"
+        aria-label="Choose Scissors (Shortcut S)"
+      >
+        <span class="card-icon" aria-hidden="true">✌️</span>
+        <span class="card-title">Scissors</span>
+        <span class="key-hint">S</span>
+      </button>
+    </section>
+
+    <!-- Last 5 Rounds History -->
+    <section class="history-section glass-card" aria-label="Round History">
+      <div class="history-header">
+        <h3>Last 5 Rounds</h3>
+        <span id="round-counter" class="round-counter">Round 0</span>
+      </div>
+      <ul id="history-list" class="history-list">
+        <li class="history-empty">No rounds played yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- How to Play Popup Modal -->
+  <div
+    id="help-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 id="modal-title">How to Play</h2>
+        <button
+          type="button"
+          id="close-modal-btn"
+          class="icon-btn"
+          aria-label="Close popup"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <h3>Game Rules</h3>
+          <ul>
+            <li><strong>✊ Rock</strong> crushes <strong>✌️ Scissors</strong></li>
+            <li><strong>✋ Paper</strong> covers <strong>✊ Rock</strong></li>
+            <li><strong>✌️ Scissors</strong> cuts <strong>✋ Paper</strong></li>
+            <li>Matching choices result in a <strong>Draw</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="modal-block">
+          <h3>Game Modes</h3>
+          <ul>
+            <li><strong>Free Play:</strong> Play as many rounds as you want.</li>
+            <li><strong>Best of 5:</strong> First player to reach <strong>3 wins</strong> wins the match! (Draws do not count toward the 3 wins.)</li>
+          </ul>
+        </div>
+
+        <div class="modal-block">
+          <h3>Controls</h3>
+          <ul>
+            <li>Click any choice card or press <kbd>R</kbd>, <kbd>P</kbd>, or <kbd>S</kbd>.</li>
+            <li>Use the <strong>🔊</strong> button to mute or unmute sound effects.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- External JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
